@@ -134,6 +134,14 @@ def tree_cases():
         [0.5, 1.5, 2.5],
         "three edges of weight 1 join four components: the edge order of 8.1 decides the parents")
     add("duplicate_and_loop_edges", [1, 3, 2, 4], [(0, 1), (1, 0), (2, 2), (1, 2), (2, 3), (2, 3)], [0.5, 1.5])
+    # vertex 6 (value 1) lies in the basin of the small peak 5 (height 3) and has two more higher neighbours:
+    # vertex 2 (value 2.5) in the basin of peak 1 (height 9) and vertex 4 (value 2) in the basin of peak 3 (height 8)
+    add("saddle_vertex_between_two_kept_clusters", [9, 2.5, 8, 2.0, 3, 1], [(0, 1), (2, 3), (4, 5), (5, 1), (5, 3)],
+        [0.5, 2.5, 7.5],
+        "by hand: both edges from vertex 6 have weight 1; the edge to vertex 2, the higher neighbour, comes first, "
+        "so peak 5 dies into the component of peak 1 (prominence 2) and peak 3 dies next at the same level "
+        "(prominence 7). At a threshold of 2.5 vertices 5 and 6 belong to the cluster of peak 1: labels 1 1 2 2 1 1. "
+        "The other order would give 1 1 2 2 2 2 with the same peaks and prominences.")
     for i, (m, k, ties) in enumerate([(30, 3, False), (60, 4, False), (120, 5, False), (200, 6, False),
                                       (80, 4, True), (150, 3, True), (400, 8, False)]):
         pts = rng.standard_normal((m, 2))

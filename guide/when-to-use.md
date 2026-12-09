@@ -16,7 +16,9 @@ a known generating process, not the result of another method.
   unequal size and density, and whether they form one level or a hierarchy:
   on eleven such data sets (20 000 rows, ten repetitions, default settings)
   the adjusted Rand index with the true density clusters was between 0.93
-  and 0.99, the same as for ToMATo run on all rows (0.95–0.99).
+  and 0.99, against 0.95–0.99 for ToMATo run on all rows. The subsample cost
+  accuracy in one case: among sixteen groups the shallowest was missed more
+  often (0.93 against 0.96).
 * **You do not know the number of clusters, or there are several levels.**
   The prominence path shows every partition of the tree. A single Gaussian,
   a single curved band and uniform noise in two dimensions were reported as

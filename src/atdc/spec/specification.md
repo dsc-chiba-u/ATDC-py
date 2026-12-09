@@ -402,6 +402,16 @@ merged into A (ToMATo's rule). Then:
 
 Partitions for increasing τ are nested.
 
+One consequence of the edge order of 8.1 is worth stating, because ToMATo
+leaves it open. The weight of an edge is the value of its lower endpoint, so
+all edges from one vertex to higher neighbours have the same weight. When the
+component of a peak that is merged reaches, at one vertex, two clusters that
+are both kept, it joins the cluster of the **higher of the two neighbours**
+(the edge to it comes first). Another order gives the same peaks, the same
+prominences and the same number of clusters, but can assign the rows of such
+a merged peak to the other cluster. Implementations must use the order of
+8.1; the conformance data contain this configuration.
+
 ### 9.2 A number of clusters
 
 `n_clusters = k`: the partition at the largest τ that yields at least k
