@@ -46,6 +46,7 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/ruff check src tests tools
 MPLBACKEND=Agg .venv/bin/python tools/make_conformance.py    # must print "unchanged"
 tools/check_sync.sh                         # shared files identical in ATDC-r
+tools/cross_language.sh PYTHON RSCRIPT          # same analyses in both languages: report files must be identical
 ```
 
 ## Layout
