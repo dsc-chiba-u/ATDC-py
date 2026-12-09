@@ -4,10 +4,18 @@ behind NumPy. Run it when a result differs between two machines, and attach
 its output to a bug report. The continuous integration prints it before the
 tests.
 
-usage: python tools/environment.py
+With ``--check`` it also compares matrix products with sums that do not use
+the linear algebra library and exits with status 1 if they differ (needs
+only NumPy). Background: the BLAS bundled with NumPy 1.23 wheels (OpenBLAS
+0.3.20) returned wrong products on a recent Intel server processor in the
+continuous integration of this package (December 2026).
+
+usage: python tools/environment.py [--check]
 """
 import platform
 import sys
+
+SHAPES = [(60, 500, 3), (250, 400, 8), (500, 500, 12), (100, 2000, 30), (7, 5000, 50), (2, 300, 2), (300, 300, 9)]
 
 
 def processor():
@@ -40,5 +48,22 @@ def main():
         print("library   : threadpoolctl not available:", error)
 
 
+def check():
+    """Largest difference between BLAS matrix products and plain sums, by shape; True if all agree."""
+    import numpy as np
+
+    good = True
+    for m, n, d in SHAPES:
+        rng = np.random.default_rng(m + n + d)
+        Q, X = rng.standard_normal((m, d)), rng.standard_normal((n, d))
+        error = float(np.abs(Q @ X.T - np.einsum("ik,jk->ij", Q, X, optimize=False)).max())
+        good = good and error < 1e-10
+        print(f"product   : {m} x {d} times {d} x {n}: largest error {error:.3g}", "" if error < 1e-10 else "WRONG")
+    print("check     :", "matrix products are correct" if good else "MATRIX PRODUCTS ARE WRONG in this installation")
+    return good
+
+
 if __name__ == "__main__":
     main()
+    if "--check" in sys.argv[1:] and not check():
+        sys.exit(1)
