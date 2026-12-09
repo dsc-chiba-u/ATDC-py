@@ -1,0 +1,58 @@
+# CLAUDE.md — ATDC-py
+
+## What this repository is
+
+The Python package `atdc` (ATDC, A Toolkit for Density Clustering). Its twin
+is the R package in `../ATDC-r`. Both implement **one specification**,
+`src/atdc/spec/specification.md` (version 1.0), and must give the same
+results. Research record and benchmarks are in `../ATDC-experiments`, not
+here.
+
+## Rules
+
+- **The specification decides.** A behaviour that the specification does not
+  describe is added to the specification first, in both repositories.
+- The following files are **byte-identical** in the two repositories;
+  `tools/check_sync.sh` verifies it. Change them here, copy them to ATDC-r,
+  commit both.
+  - `src/atdc/spec/*` ↔ `ATDC-r/inst/spec/*` (specification, `messages.json`)
+  - `tests/conformance/*.json` ↔ `ATDC-r/tests/testthat/conformance/*.json`
+  - `src/atdc/data/*.csv` ↔ `ATDC-r/inst/extdata/*.csv`
+- Conformance data are written by `tools/make_conformance.py`. An expected
+  value changes only with a specification change; the script refuses to
+  overwrite without `--force`. Thresholds in the cases lie between
+  prominences, never at one.
+- Every message shown to the user comes from `messages.json` (same wording
+  in R). Do not write message text in the code.
+- Neither package is a port of the other. Argument names, defaults and the
+  meaning of every result are the same; the seed follows each language
+  (`random_state` here, `seed` in R). Indices are 0-based in memory here and
+  1-based in every exported file.
+- Nothing in the estimator is a new method (ToMATo, DBSCAN++, Levina–Bickel,
+  parallel analysis, Minka's evidence, gap-statistic idea). Never write
+  otherwise in code comments or documents. Never call a selected number of
+  components "optimal for clustering", and never describe the reference
+  threshold as a guarantee for unimodal distributions.
+- PCA modes are exactly `none` (default), `parallel`, `mle`, `manual`. No
+  `stability` mode; no other graphs, density estimates, distances or
+  non-linear reductions (measured, no gain; see ATDC-experiments).
+- No compiled code of our own.
+
+## Commands
+
+```sh
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest tests            # 144 tests
+.venv/bin/ruff check src tests tools
+MPLBACKEND=Agg .venv/bin/python tools/make_conformance.py    # must print "unchanged"
+tools/check_sync.sh                         # shared files identical in ATDC-r
+```
+
+## Layout
+
+`src/atdc/`: `_estimator.py` (class `ATDC`), `_tree.py` (merge tree, cuts,
+tables), `_neighbors.py`, `_density.py`, `_pca.py`, `_stability.py`,
+`_plots.py`, `_report.py`, `_validate.py`, `_messages.py`, `datasets.py`,
+`spec/`, `data/`. `tests/`: one file per layer of the specification's
+section 18 plus functional tests. `tools/`: conformance generator, example
+data generator, sync check.
