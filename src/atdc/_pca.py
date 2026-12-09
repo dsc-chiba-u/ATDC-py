@@ -29,9 +29,8 @@ def center_scale(X, standardize: bool):
     mean = X.mean(axis=0)
     if not standardize:
         return mean, np.ones(X.shape[1]), 0
-    scale = X.std(axis=0, ddof=1)
-    constant = scale == 0
-    scale = np.where(constant, 1.0, scale)
+    constant = X.max(axis=0) == X.min(axis=0)
+    scale = np.where(constant, 1.0, X.std(axis=0, ddof=1))
     return mean, scale, int(constant.sum())
 
 
@@ -216,13 +215,14 @@ def run_pca(X, method, n_components=None, standardize=False, n_permutations=20, 
     elif method == "parallel":
         null = parallel_analysis(Z, n_permutations, rng, permutations)
         thresholds = np.quantile(null, QUANTILE, axis=0)
+        thresholds = thresholds[:rank]                       # one per reported eigenvalue
         res.null_quantiles, res.n_permutations, res.quantile = thresholds, len(null), QUANTILE
-        above = ev > thresholds[:rank]
+        above = ev > thresholds
         q = int(rank if above.all() else np.argmin(above))
         if q == 0:
             ev1 = float(ev[0]) if rank else 0.0
             res.status, res.reason, q = "failed", text("reasons", "pca_parallel_none", ev=ev1,
-                                                       null=float(thresholds[0])), None
+                                                       null=float(thresholds[0]) if rank else 0.0), None
     elif method == "mle":
         if d < 2:
             res.status, res.reason = "failed", text("reasons", "pca_mle_dim")

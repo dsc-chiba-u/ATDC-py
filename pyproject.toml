@@ -9,6 +9,8 @@ description = "ATDC (A Toolkit for Density Clustering): density cluster trees fr
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
+authors = [{ name = "Koki Tsuyuzaki", email = "k.t.the-answer@hotmail.co.jp" }]
+maintainers = [{ name = "Koki Tsuyuzaki", email = "k.t.the-answer@hotmail.co.jp" }]
 keywords = ["clustering", "density", "merge tree", "persistence", "prominence", "scikit-learn"]
 classifiers = [
     "Development Status :: 4 - Beta",

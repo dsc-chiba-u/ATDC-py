@@ -119,6 +119,9 @@ class ATDC(ClusterMixin, BaseEstimator):
         Estimated intrinsic dimension of the feature matrix; ``dim_`` is the
         value used in the density formula.
     pca_ : PCAResult or None
+    features_ : ndarray (n, n_features_)
+        The matrix in which distances were measured: the input itself, or
+        the principal component scores.
     diagnostics_ : list of dict
         Notes and warnings of this fit, apart from the results.
     seed_ : int
@@ -194,15 +197,15 @@ class ATDC(ClusterMixin, BaseEstimator):
         # preprocessing (section 4): nothing happens unless requested
         t0 = time.perf_counter()
         pca_res, center, scale = None, None, None
+        varying = X.max(axis=0) > X.min(axis=0)
         if not self.standardize:
-            sd = X.std(axis=0, ddof=1)
-            sd = sd[sd > 0]
+            sd = X[:, varying].std(axis=0, ddof=1)
             if sd.size and sd.max() / sd.min() > 100:
                 diag.note("scale_ratio", value=float(sd.max() / sd.min()))
         if self.pca == "none":
             F = X
             if self.standardize:
-                center, scale, constant = center_scale(X, True)
+                center, scale, _ = center_scale(X, True)
                 F = (X - center) / scale
         else:
             pca_res = run_pca(X, self.pca, self.n_components, bool(self.standardize), int(self.n_permutations),
@@ -213,9 +216,8 @@ class ATDC(ClusterMixin, BaseEstimator):
                 diag.warn("pca_mle_boundary", q=pca_res.n_components, d=d)
             F = np.ascontiguousarray(pca_res.scores)
             pca_res.scores = F
-            constant = int(np.sum(X.std(axis=0) == 0)) if self.standardize else 0
-        if self.standardize and constant:
-            diag.note("constant_columns", count=constant)
+        if self.standardize and not varying.all():
+            diag.note("constant_columns", count=int(np.sum(~varying)))
         p = F.shape[1]
         timings["preprocessing"] = time.perf_counter() - t0
 
@@ -307,6 +309,13 @@ class ATDC(ClusterMixin, BaseEstimator):
     def _check_fitted(self):
         if not hasattr(self, "tree_"):
             raise ATDCError("not_fitted")
+
+    @property
+    def features_(self) -> np.ndarray:
+        """The feature matrix: the matrix in which distances were measured (the
+        input itself, or the principal component scores)."""
+        self._check_fitted()
+        return self._F
 
     # -------------------------------------------------------------- reference
 

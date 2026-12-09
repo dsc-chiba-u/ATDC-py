@@ -169,6 +169,7 @@ def test_estimator_with_pca_records_and_reuses_the_transformation():
     assert p.table().columns.tolist()[:4] == ["component", "eigenvalue", "explained_variance_ratio",
                                               "cumulative_variance_ratio"]
     np.testing.assert_allclose(p.transform(X), p.scores, atol=1e-10)
+    assert model.features_ is p.scores and model.features_.shape == (3000, 2)
     np.testing.assert_array_equal(model.predict(X), model.labels_)               # nearest vertex after the transform
     assert model.n_clusters_ == 5
     manual = ATDC(pca="manual", n_components=2, random_state=0).fit(X)

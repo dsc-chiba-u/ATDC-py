@@ -183,7 +183,10 @@ def pipeline_cases():
         model = ATDC(**args).fit(X)
         tree = model.tree_
         finite = np.sort(tree.prominence[np.isfinite(tree.prominence)])
-        taus = sorted({model.noise_floor_, *(float(np.sqrt(a * b)) for a, b in zip(finite[-4:-1], finite[-3:]))})
+        # thresholds between two distinct prominences, never at one (a tie would depend on the last digit)
+        pairs = [(a, b) for a, b in zip(finite[:-1], finite[1:]) if b > a * (1 + 1e-6)][-3:]
+        taus = sorted({model.noise_floor_, *(float(np.sqrt(a * b)) for a, b in pairs)})
+        assert finite.size == 0 or all(abs(finite - t).min() > 1e-6 * t for t in taus), name
         params = {k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in args.items()}
         if "vertices" in params:
             params["vertices"] = [v + 1 for v in params["vertices"]]
@@ -235,7 +238,7 @@ def pca_cases():
             "name": name, "X": X.tolist(), "standardize": std, "permutations": (perms + 1).tolist(),
             "expected": {
                 "rank": rank, "eigenvalues": ev.tolist(), "explained_variance_ratio": (ev / ev.sum()).tolist(),
-                "null_quantiles": np.quantile(null, QUANTILE, axis=0).tolist(),
+                "null_quantiles": np.quantile(null, QUANTILE, axis=0)[:rank].tolist(),
                 "parallel": {"status": par.status, "n_components": par.n_components},
                 "mle": {"status": mle.status, "n_components": mle.n_components,
                         "log_evidence": None if mle.log_evidence is None else mle.log_evidence.tolist()},

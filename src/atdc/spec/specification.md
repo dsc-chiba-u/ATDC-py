@@ -119,9 +119,9 @@ Preprocessing is **never applied unless requested**: with the defaults
 ### 4.1 Centring and standardising
 
 `μ_j`: mean of column j. With `standardize`, `s_j` is the standard deviation
-of column j (denominator n − 1); otherwise `s_j = 1`. A constant column has
-`s_j = 0`; it is given `s_j = 1` (it stays at zero) and the note
-`constant_columns` is recorded. `Z = (X − μ) / s`.
+of column j (denominator n − 1); otherwise `s_j = 1`. A constant column
+(largest entry equal to the smallest) is given `s_j = 1`, so that it stays
+at zero, and the note `constant_columns` is recorded. `Z = (X − μ) / s`.
 
 With `pca = "none"`: `F = Z` if `standardize`, else `F = X`.
 
@@ -589,8 +589,9 @@ package version and the specification version.
 
 Static figures; both languages draw the same content with the same layout
 rules, so that a figure from R and one from Python can stand next to each
-other. Plot functions return the plot object of the language's graphics
-system and never open a file by themselves.
+other. Plot functions draw with the language's standard graphics (Matplotlib
+axes are returned in Python; R draws on the current device and returns the
+data of the figure invisibly) and never open a file by themselves.
 
 * **Merge tree** (`plot_tree`). One vertical segment per displayed peak, from
   its height down to its saddle level, joined there by a horizontal segment
@@ -628,7 +629,9 @@ with B and seed); clusters (number and sizes, number of peaks, number of
 graph components); resolution (section 5); notes and warnings; how to
 reproduce (seed, versions).
 
-`report(dir)` writes, with the same names and columns in both languages:
+`report(dir)` writes, with the same names and columns in both languages
+(numbers with ten significant digits, infinite values as `inf` / `-inf`,
+missing values as empty fields):
 
 | File | Content |
 |---|---|
