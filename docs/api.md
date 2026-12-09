@@ -2,7 +2,7 @@
 
 # API reference
 
-Package `atdc` 0.9.0, common specification 1.0. The R package has the same functions with the same arguments; see [R and Python side by side](r-python.md).
+Package `atdc` 0.9.1, common specification 1.0. The R package has the same functions with the same arguments; see [R and Python side by side](r-python.md).
 
 ## Estimator
 

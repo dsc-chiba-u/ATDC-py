@@ -25,8 +25,12 @@ a known generating process, not the result of another method.
   one cluster in every run.
 * **Small groups matter**, as long as they are above the resolution of the
   fit (see below): a group of 0.5 % of 20 000 rows was found in every run.
-* **The table is large.** The work grows linearly with the number of rows;
-  the tree itself is built on 4 000 vertices whatever the size of the table.
+* **The table is large.** The tree is built on 4 000 vertices whatever the
+  size of the table, and the time grows in proportion to the number of rows.
+  On one core, a million rows took about 1 s in two columns, 23 s (Python)
+  and 44 s (R) in ten columns, and 47 s and 95 s in fifty. For 100 000 rows
+  in fifty columns ATDC needed 5 s (Python) and 12 s (R), ToMATo on all rows
+  22 minutes and HDBSCAN 7 minutes.
 * **You need the same analysis in R and in Python**, or a result that can be
   repeated from a parameter file.
 
@@ -118,7 +122,7 @@ with more than `n_neighbors` duplicates and warns. Heavily discretised data
 | | Question it answers | Needs | Typical failure |
 |---|---|---|---|
 | **ATDC** | Which density peaks exist, how prominent, how do they join? | about a thousand rows or more; low intrinsic dimension | elongated groups at the default threshold; high dimension |
-| **ToMATo on all rows** (GUDHI) | the same | the same; time and memory grow faster with the number of rows | the same |
+| **ToMATo on all rows** (GUDHI) | the same | the same; every row is a vertex, so the time grows much faster with rows and columns | the same |
 | **HDBSCAN** | Which sets are density-connected at which scale; which points are noise? | a minimum cluster size suited to the data | compact overlapping groups and hierarchies are merged; many dimensions |
 | **k-means** | Where are k centres that minimise the squared distances? | the number k; roughly spherical groups | curved groups; cannot answer "one"; splits uniform regions |
 

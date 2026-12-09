@@ -4,6 +4,13 @@ Two exact back-ends: a k-d tree for few columns and blocked matrix products
 otherwise. Both return the same neighbours up to ties. Approximate search is
 not offered: only m queries are made, so an index on all n rows costs more
 than the exact queries it would replace (measured in Phase A).
+
+The matrix search has two forms with the same result. For tables of moderate
+size the queries are taken in blocks, each against all rows. For large
+tables that form reads the whole table once per block of a few queries, and
+its time grows faster than the number of rows; there the rows are taken in
+blocks instead, each read once, and only candidates below a query's current
+k-th best distance are looked at.
 """
 from __future__ import annotations
 
@@ -12,6 +19,10 @@ from scipy.spatial import cKDTree
 
 # Work arrays of the matrix search stay below this many elements (64 MB of doubles).
 _BLOCK = 8_000_000
+# The density search goes over blocks of rows when a block of queries would hold fewer than this
+# many queries (more than 250 000 rows); measured: equal at 100 000 rows, 1.3 times faster at
+# 300 000 and 2.2 times at a million rows in 50 columns.
+_MIN_QUERIES_PER_BLOCK = 32
 
 
 def _use_tree(p: int, algorithm: str, n: int = 0, step: str = "density") -> bool:
@@ -52,6 +63,48 @@ def _brute_knn(Q, X, k, exclude=None):
     return out
 
 
+def _brute_knn_rows(Q, X, k, exclude=None):
+    """The same neighbours as :func:`_brute_knn`, with the rows of X read once, in blocks.
+
+    The first block gives every query k candidates. From then on an entry of
+    a block matters only if it is below the query's current k-th best value;
+    these few entries are merged into the kept candidates. Needs k < len(X).
+    """
+    m, n = len(Q), len(X)
+    size = max(k + 1, int(_BLOCK / max(m, 1)))
+    rows = np.arange(m)
+    best_v = best_i = bound = None
+    for s in range(0, n, size):
+        Xb = X[s:s + size]
+        d2 = Q @ Xb.T
+        d2 *= -2.0
+        d2 += np.einsum("ij,ij->i", Xb, Xb)[None, :]
+        if exclude is not None:
+            inside = (exclude >= s) & (exclude < s + len(Xb))
+            d2[rows[inside], exclude[inside] - s] = np.inf
+        if best_v is None:                                   # first block (more than k rows): k candidates per query
+            best_i = np.argpartition(d2, k - 1, axis=1)[:, :k].astype(np.int64)
+            best_v = np.take_along_axis(d2, best_i, axis=1)
+            bound = best_v.max(axis=1)
+            continue
+        r, c = np.nonzero(d2 < bound[:, None])               # row-major: r is sorted
+        if not len(r):
+            continue
+        count = np.bincount(r, minlength=m)
+        hit = np.flatnonzero(count)
+        first = np.concatenate([[0], np.cumsum(count)[:-1]])
+        column = k + np.arange(len(r)) - first[r]            # position of a candidate among its query's
+        slot = np.searchsorted(hit, r)
+        v = np.full((len(hit), k + int(count.max())), np.inf)
+        i = np.zeros(v.shape, dtype=np.int64)
+        v[:, :k], i[:, :k] = best_v[hit], best_i[hit]
+        v[slot, column], i[slot, column] = d2[r, c], c + s
+        keep = np.argpartition(v, k - 1, axis=1)[:, :k]
+        best_v[hit], best_i[hit] = np.take_along_axis(v, keep, axis=1), np.take_along_axis(i, keep, axis=1)
+        bound[hit] = best_v[hit].max(axis=1)
+    return np.take_along_axis(best_i, np.argsort(best_v, axis=1, kind="stable"), axis=1)
+
+
 def _distances(X, Q, ind):
     """Distances from Q[i] to X[ind[i]] from coordinate differences."""
     out = np.empty(ind.shape)
@@ -78,7 +131,8 @@ def knn_other_rows(F, rows, k, algorithm="auto"):
         own[:] = False
         own[np.arange(len(Q)), first] = True
         return dist[~own].reshape(len(Q), k)
-    ind = _brute_knn(Q, F, k, exclude=np.asarray(rows))
+    by_rows = _BLOCK // max(len(F), 1) < _MIN_QUERIES_PER_BLOCK
+    ind = (_brute_knn_rows if by_rows else _brute_knn)(Q, F, k, exclude=np.asarray(rows))
     return np.sort(_distances(F, Q, ind), axis=1)
 
 

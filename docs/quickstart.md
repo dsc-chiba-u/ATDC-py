@@ -116,7 +116,7 @@ print(model.summary())
 ```
 
 ```text
-ATDC 0.9.0 (Python), specification 1.0
+ATDC 0.9.1 (Python), specification 1.0
 
 Data
   rows: 3000

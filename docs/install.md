@@ -45,7 +45,7 @@ print(model.n_clusters_)
 ```
 
 ```text
-0.9.0 specification 1.0
+0.9.1 specification 1.0
 5
 ```
 

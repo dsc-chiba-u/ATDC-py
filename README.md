@@ -11,7 +11,7 @@ number of clusters in advance, and it says when its result should not be
 trusted. The R package [ATDC-r](https://github.com/dsc-chiba-u/ATDC-r)
 implements the same specification and returns the same results.
 
-> Status: version 0.9.0, under development; not yet on PyPI.
+> Status: version 0.9.1, under development; not yet on PyPI.
 
 ## Install
 
