@@ -10,14 +10,24 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial import cKDTree
 
-# A k-d tree is faster than matrix products up to about this many columns.
-KD_MAX_DIM = 6
 # Work arrays of the matrix search stay below this many elements (64 MB of doubles).
 _BLOCK = 8_000_000
 
 
-def _use_tree(p: int, algorithm: str) -> bool:
-    return algorithm == "kd_tree" or (algorithm == "auto" and p <= KD_MAX_DIM)
+def _use_tree(p: int, algorithm: str, n: int = 0, step: str = "density") -> bool:
+    """Which exact search is the faster one (measured; the result is the same).
+
+    ``step="density"``: a few thousand queries among all n rows. A k-d tree
+    wins up to 6 columns, and up to 10 columns for very large tables, where
+    the matrix search grows with n and the tree hardly does.
+    ``step="assign"``: every row against the vertices (and the vertex graph):
+    a k-d tree on the vertices wins up to about 8 columns.
+    """
+    if algorithm != "auto":
+        return algorithm == "kd_tree"
+    if step == "density":
+        return p <= 6 or (p <= 10 and n >= 500_000)
+    return p <= 8
 
 
 def _brute_knn(Q, X, k, exclude=None):
@@ -58,7 +68,7 @@ def knn_other_rows(F, rows, k, algorithm="auto"):
     The row itself is excluded; a different row with the same coordinates is not.
     """
     Q = F[rows]
-    if _use_tree(F.shape[1], algorithm):
+    if _use_tree(F.shape[1], algorithm, len(F), "density"):
         dist, ind = cKDTree(F).query(Q, k + 1)
         own = ind == np.asarray(rows)[:, None]
         # drop the row itself; if it is not among the k + 1 (more than k exact
@@ -76,7 +86,7 @@ def knn_graph_edges(V, k, algorithm="auto"):
     """Undirected edges {u, v}: v among the k nearest other vertices of u, or u among those of v."""
     m = len(V)
     k = min(int(k), m - 1)
-    if _use_tree(V.shape[1], algorithm):
+    if _use_tree(V.shape[1], algorithm, m, "assign"):
         ind = cKDTree(V).query(V, k + 1)[1]
         own = ind == np.arange(m)[:, None]
         own[~own.any(axis=1), -1] = True
@@ -95,7 +105,7 @@ def knn_graph_edges(V, k, algorithm="auto"):
 
 def nearest_vertex(F, V, algorithm="auto"):
     """Index of the nearest row of V for every row of F."""
-    if _use_tree(V.shape[1], algorithm):
+    if _use_tree(V.shape[1], algorithm, len(F), "assign"):
         return cKDTree(V).query(F, 1)[1].astype(np.int64)
     half = 0.5 * np.einsum("ij,ij->i", V, V)
     out = np.empty(len(F), dtype=np.int64)
