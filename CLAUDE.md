@@ -70,7 +70,10 @@ data generator, sync check.
   matrix search in one CI run of three. Found on 9 December 2026 with
   `.github/workflows/blas-check.yml` (started by hand): 1.23.5 wrong on that
   processor, 1.24.4 and 2.0.2 correct on it, all versions correct on AMD
-  runners.
+  runners. That run (48242184031) is red on purpose and is the record of the
+  finding; the workflow now runs the supported versions only, so a red run
+  of it means a fault in a supported version. The red CI run of commit
+  20dfa78 is the same fault (NumPy 1.23 was still pinned there).
 - If CI fails only in tests of the matrix search, look first at
   `tests/test_environment.py` and at the output of `tools/environment.py`
   in the log: a failure there is the installation, not the package.
