@@ -26,7 +26,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
-    "numpy>=1.23",
+    "numpy>=1.24",
     "scipy>=1.9",
     "pandas>=1.5",
     "scikit-learn>=1.3",

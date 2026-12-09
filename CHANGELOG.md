@@ -9,6 +9,13 @@
   step 30 s instead of 62 s), and ten times the rows now cost at most nine
   times the time (before: fifteen). Results are unchanged: the same
   neighbours are found, and smaller tables take the same path as before.
+* NumPy 1.24 or later is required (before: 1.23). The BLAS bundled with the
+  NumPy 1.23 wheels (OpenBLAS 0.3.20) returned wrong matrix products on an
+  Intel Xeon 6975P-C in the continuous integration, and with them wrong
+  neighbours from the matrix search; NumPy 1.24 (OpenBLAS 0.3.21) and later
+  are correct on the same processor. `tools/environment.py --check` and
+  `tests/test_environment.py` compare matrix products with plain sums, so
+  that a faulty installation is recognised as such.
 
 ## 0.9.0 (unreleased)
 

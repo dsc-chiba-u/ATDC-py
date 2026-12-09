@@ -4,7 +4,7 @@
 ## Requirements
 
 Python 3.10 or later on Linux, macOS or Windows. The package is pure Python;
-no compiler is needed. Dependencies (installed automatically): numpy ≥ 1.23,
+no compiler is needed. Dependencies (installed automatically): numpy ≥ 1.24,
 scipy ≥ 1.9, pandas ≥ 1.5, scikit-learn ≥ 1.3, matplotlib ≥ 3.6. The R
 package is not needed.
 
@@ -85,6 +85,16 @@ The two packages are independent: install either, or both. They implement
 the same specification, and a fit made in one language can be repeated in
 the other by passing its vertex rows; see
 [R and Python side by side](r-python.md).
+
+<!-- python -->
+## If results differ between machines
+
+`python tools/environment.py --check` (in the repository of the package)
+prints the processor, the versions and the linear algebra library behind
+NumPy, and compares matrix products with plain sums. NumPy 1.23 is not
+supported for this reason: its wheels bundle a library (OpenBLAS 0.3.20)
+that returned wrong matrix products on a recent Intel server processor.
+<!-- /python -->
 
 ## Threads
 

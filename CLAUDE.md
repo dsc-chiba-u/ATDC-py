@@ -60,3 +60,17 @@ tables), `_neighbors.py`, `_density.py`, `_pca.py`, `_stability.py`,
 `spec/`, `data/`. `tests/`: one file per layer of the specification's
 section 18 plus functional tests. `tools/`: conformance generator, example
 data generator, sync check.
+
+## Dependencies and the BLAS
+
+- The lower bounds in `pyproject.toml` are tested in CI (job "oldest
+  supported dependencies"). NumPy starts at 1.24: the OpenBLAS 0.3.20 of the
+  NumPy 1.23 wheels returned wrong matrix products on an Intel Xeon 6975P-C
+  runner (its Cooperlake kernels), which showed as wrong neighbours from the
+  matrix search in one CI run of three. Found on 9 December 2026 with
+  `.github/workflows/blas-check.yml` (started by hand): 1.23.5 wrong on that
+  processor, 1.24.4 and 2.0.2 correct on it, all versions correct on AMD
+  runners.
+- If CI fails only in tests of the matrix search, look first at
+  `tests/test_environment.py` and at the output of `tools/environment.py`
+  in the log: a failure there is the installation, not the package.
