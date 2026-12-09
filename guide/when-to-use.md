@@ -13,12 +13,16 @@ a known generating process, not the result of another method.
 
 * **Clusters are regions of high density separated by lower density.**
   Compact groups are recovered well, whether they are of equal or of very
-  unequal size and density, and whether they form one level or a hierarchy.
+  unequal size and density, and whether they form one level or a hierarchy:
+  on eleven such data sets (20 000 rows, ten repetitions, default settings)
+  the adjusted Rand index with the true density clusters was between 0.93
+  and 0.99, the same as for ToMATo run on all rows (0.95–0.99).
 * **You do not know the number of clusters, or there are several levels.**
-  The prominence path shows every partition of the tree; a single Gaussian or
-  uniform noise in a few dimensions is reported as one cluster.
+  The prominence path shows every partition of the tree. A single Gaussian,
+  a single curved band and uniform noise in two dimensions were reported as
+  one cluster in every run.
 * **Small groups matter**, as long as they are above the resolution of the
-  fit (see below).
+  fit (see below): a group of 0.5 % of 20 000 rows was found in every run.
 * **The table is large.** The work grows linearly with the number of rows;
   the tree itself is built on 4 000 vertices whatever the size of the table.
 * **You need the same analysis in R and in Python**, or a result that can be
@@ -54,8 +58,11 @@ radius shrinks only like n^(-1/D). ATDC records a note above 5 and warns
 above 10.
 
 * If the structure lies in a **few directions of large variance** and the
-  rest is noise, a PCA mode brings the tree back (0.98–0.99 with a hundred
-  columns in the benchmarks).
+  rest is noise, a PCA mode brings the tree back. With two structured
+  directions among 10, 20 and 50 columns the adjusted Rand index of the
+  default fit was 0.79, 0.61 and 0.38; after `pca="mle"` it was 0.98 in all
+  three cases. `pca="parallel"` kept only one of the two directions when one
+  of them dominated (0.75).
 * If the structure has the **smaller variance**, PCA keeps the noise, in
   every mode.
 * If the structure itself **fills many dimensions** — sentence embeddings
@@ -64,18 +71,22 @@ above 10.
   choices there. A tree of a UMAP embedding describes the embedding, not the
   data, and a fifth of its partition changed with the seed of the embedding.
 * The reference threshold removes false clusters in these regimes; it does
-  not restore the lost resolution.
+  not restore the lost resolution, and it removes shallow true clusters as
+  well (same data, reference threshold: 0.73, 0.62, 0.20).
 
 See [High-dimensional data](high-dimension.md).
 
 ### Groups are elongated or curved
 
 Along a curved band the estimated density has bumps of its own, and at the
-default threshold a moon or a ring can be split in two. The
+default threshold a moon or a ring can be split in two: for two rings the
+adjusted Rand index was 0.90 at the default threshold (the right number of
+clusters in seven runs of ten) and 1.00 at a larger one, for two moons 0.97
+and 0.99. The
 prominence path shows the split as a short step before a long flat stretch;
 `n_clusters` or a larger `threshold` removes it. HDBSCAN, which follows
-density-connected sets rather than peaks, handles such shapes better at its
-usual settings and is the better first choice for them.
+density-connected sets rather than peaks, recovered the rings exactly (1.00)
+and is the better first choice for such shapes.
 
 ### Groups are not separated by a density valley
 
@@ -111,9 +122,18 @@ with more than `n_neighbors` duplicates and warns. Heavily discretised data
 
 ATDC and ToMATo estimate the same object; in the benchmarks they agree
 closely, and ATDC reaches the accuracy of the tree on all rows from 4 000
-vertices. ATDC does not claim to be more accurate than either ToMATo or
-HDBSCAN: what it adds is the subsample for large tables, the diagnostics,
-the report, and the same implementation in R and Python.
+vertices. HDBSCAN with a minimum cluster size of 1 % of the rows was the
+best method on rings, good on well-separated compact groups (about 0.9) and
+weak where groups overlap or form a hierarchy (0.38–0.53: it selects the
+enclosing groups); it never reported "one cluster" for unimodal data unless
+told that a single cluster is allowed. k-means with the true number of
+clusters was as good as any method on compact Gaussian groups, in any number
+of columns, and failed on curved groups (0.25, 0.00) and on groups of very
+unequal size (0.38); choosing k by the silhouette cannot answer "one" and
+chose two for the five-group hierarchy. ATDC does not claim to be more
+accurate than ToMATo or than HDBSCAN: what it adds is the subsample for
+large tables, the diagnostics, the report, and the same implementation in R
+and Python.
 
 ## Before you report a partition
 
