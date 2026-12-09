@@ -21,7 +21,10 @@ here.
 - Conformance data are written by `tools/make_conformance.py`. An expected
   value changes only with a specification change; the script refuses to
   overwrite without `--force`. Thresholds in the cases lie between
-  prominences, never at one.
+  prominences, never at one. On another machine the generator differs from
+  the committed files in the last digits (other BLAS, other library
+  versions); that is expected and is why the tests compare with the
+  tolerances of the specification and CI does not regenerate the files.
 - Every message shown to the user comes from `messages.json` (same wording
   in R). Do not write message text in the code.
 - Neither package is a port of the other. Argument names, defaults and the
@@ -44,7 +47,7 @@ here.
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest tests            # 144 tests
 .venv/bin/ruff check src tests tools
-MPLBACKEND=Agg .venv/bin/python tools/make_conformance.py    # must print "unchanged"
+MPLBACKEND=Agg .venv/bin/python tools/make_conformance.py    # prints "unchanged" on the machine that wrote the files
 tools/check_sync.sh                         # shared files identical in ATDC-r
 tools/cross_language.sh PYTHON RSCRIPT          # same analyses in both languages: report files must be identical
 ```

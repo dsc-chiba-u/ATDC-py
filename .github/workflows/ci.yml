@@ -63,21 +63,6 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest
 
-  conformance-data:
-    name: conformance data are reproducible
-    runs-on: ubuntu-latest
-    env:
-      MPLBACKEND: Agg
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: python -m pip install -e ".[dev]"
-      - name: The generator must reproduce the committed files
-        run: python tools/make_conformance.py | tee out.txt && ! grep -q "CHANGE" out.txt
-
   build:
     runs-on: ubuntu-latest
     steps:
