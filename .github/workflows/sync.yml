@@ -1,0 +1,29 @@
+name: Shared files
+
+# The specification, the message table, the conformance data, the example
+# data and the guide sources must be identical in ATDC-py and ATDC-r.
+# A change is pushed to both repositories; between the two pushes this check
+# is red in the repository that was pushed first.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  identical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ATDC-py
+      - uses: actions/checkout@v4
+        with:
+          repository: dsc-chiba-u/ATDC-r
+          path: ATDC-r
+      - run: sh ATDC-py/tools/check_sync.sh

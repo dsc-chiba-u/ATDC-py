@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks that the files shared by the two packages are byte-identical:
-# the specification, the message table, the conformance data and the example
-# data. The same script is in ATDC-py and in ATDC-r.
+# the specification, the message table, the conformance data, the example
+# data and the sources of the user guide. The same script is in ATDC-py and in ATDC-r.
 #
 # usage: tools/check_sync.sh [path to the other repository]
 #        (default: the sibling directory ATDC-r or ATDC-py)
@@ -21,5 +21,6 @@ compare() {
 compare "$py/src/atdc/spec" "$r/inst/spec" "*"
 compare "$py/tests/conformance" "$r/tests/testthat/conformance" "*.json"
 compare "$py/src/atdc/data" "$r/inst/extdata" "*.csv"
-[ $status -eq 0 ] && echo "specification, messages, conformance data and example data are identical"
+compare "$py/guide" "$r/guide" "*.md"
+[ $status -eq 0 ] && echo "specification, messages, conformance data, example data and guide sources are identical"
 exit $status

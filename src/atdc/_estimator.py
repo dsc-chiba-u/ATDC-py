@@ -21,7 +21,29 @@ DIM_NOTE, DIM_WARNING = 5.0, 10.0      # empirical guides of specification 12
 
 @dataclass
 class ReferenceResult:
-    """Outcome of the reference calibration (specification 10.2)."""
+    """Outcome of the reference calibration (specification 10.2).
+
+    Attributes
+    ----------
+    floor : float
+        Largest finite prominence found in the reference samples.
+    threshold : float
+        ``max(noise_floor, floor)``.
+    noise_floor : float
+    values : ndarray (n_reference,)
+        The largest prominence of every reference sample.
+    n_reference : int
+    seed : int
+    elapsed : float
+        Seconds spent on the calibration.
+    eigenvalues : ndarray
+        Variances of the reference: the eigenvalues of the covariance matrix
+        of the feature matrix.
+    model : str
+        The reference model: a single Gaussian with the covariance of the
+        feature matrix. A calibration against this one model, not a guarantee
+        for unimodal distributions in general.
+    """
 
     floor: float
     threshold: float

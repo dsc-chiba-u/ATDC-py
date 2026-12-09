@@ -1,44 +1,147 @@
 # ATDC-py
 
-**ATDC (A Toolkit for Density Clustering)** — Python package.
+**ATDC (A Toolkit for Density Clustering)** — Python package `atdc`.
 
-ATDC estimates the *density cluster tree* of a data set from a uniform
-subsample and gives the tools to read it: which density peaks exist, how
-prominent each one is, at which pass two groups join, and how the partition
-changes when the prominence threshold moves. The R package
-[ATDC-r](https://github.com/dsc-chiba-u/ATDC-r) implements the same
-specification and gives the same results.
+ATDC estimates the *density cluster tree* of a table of numbers and gives
+you the tools to read it: which density peaks exist, how prominent each one
+is, at which pass two groups join, and how the partition changes when the
+threshold moves. It is fast on large tables (the tree is built on a uniform
+subsample, with densities estimated against all rows), it does not need the
+number of clusters in advance, and it says when its result should not be
+trusted. The R package [ATDC-r](https://github.com/dsc-chiba-u/ATDC-r)
+implements the same specification and returns the same results.
 
-> Status: under development (version 0.9.0, not yet on PyPI). The
-> specification is `src/atdc/spec/specification.md`.
+> Status: version 0.9.0, under development; not yet on PyPI.
+
+## Install
+
+```sh
+pip install git+https://github.com/dsc-chiba-u/ATDC-py
+```
+
+Python 3.10 or later; depends on numpy, scipy, scikit-learn, pandas and
+matplotlib. No compiler is needed.
+
+## Quick start
 
 ```python
 from atdc import ATDC, load_example
 
-X = load_example()                    # 3 000 rows, 2 columns
+X = load_example()                    # 3 000 rows, 2 columns, five groups
 model = ATDC(random_state=0).fit(X)
 
-model.n_clusters_                     # 5
-model.labels_                         # cluster of every row
-model.peaks_                          # density peaks: height, saddle, prominence
+print(model.n_clusters_)              # 5
+labels = model.labels_                # cluster of every row, from 0
+
 model.plot_tree()                     # which groups join at which pass
 model.plot_path()                     # number of clusters against the threshold
-model.plot_clusters()
-print(model.summary())
+model.plot_clusters()                 # the rows, coloured by cluster
+print(model.summary())                # data, settings, clusters, notes and warnings
 model.report("atdc_report")           # tables, figures, parameters, Methods paragraph
 ```
 
-Nothing in the estimator is a new method: the tree and the partition rule
-are those of ToMATo (Chazal et al. 2013), the density of a subsample against
-all rows is the idea of DBSCAN++ (Jang & Jiang 2019). What the package adds
-is the combination — the same analysis in R and Python, fast on large tables,
-with the diagnostics and the stated limits in one place.
+| Merge tree | Prominence path | Clusters |
+|---|---|---|
+| ![merge tree](https://raw.githubusercontent.com/dsc-chiba-u/ATDC-py/main/docs/figures/quickstart_tree.png) | ![prominence path](https://raw.githubusercontent.com/dsc-chiba-u/ATDC-py/main/docs/figures/quickstart_path.png) | ![clusters](https://raw.githubusercontent.com/dsc-chiba-u/ATDC-py/main/docs/figures/quickstart_clusters.png) |
 
-Development install:
+The tree is estimated once; other partitions are read from it:
+
+```python
+two = model.get_labels(n_clusters=2)          # a coarser partition of the same tree
+fine = model.get_labels(threshold=0.3)        # or any prominence threshold
+print(model.cut_table())                      # which clusters are united when the partition gets coarser
+print(model.peaks_.head())                    # every density peak: height, saddle, prominence, parent
+```
+
+For data with many columns:
+
+```python
+X12 = load_example("noisy")                   # the same groups plus ten columns of noise, rotated
+
+raw = ATDC(random_state=0).fit(X12)
+print(round(raw.intrinsic_dim_, 1))           # 8.4: a note about the dimension is recorded
+print(raw.diagnostics_[0]["code"])            # intrinsic_dim_moderate
+
+calibrated = ATDC(threshold="reference", random_state=0).fit(X12)   # threshold calibrated on a Gaussian reference
+reduced = ATDC(pca="mle", random_state=0).fit(X12)                  # principal components, number chosen by evidence
+print(reduced.pca_.n_components, reduced.n_clusters_)               # 2 5
+```
+
+## The interface in one place
+
+```python
+from atdc import ATDC
+
+ATDC(
+    n_neighbors=None,          # neighbours of the density estimate; default min(100, max(10, n // 20))
+    n_vertices=None,           # rows used as vertices of the tree; default min(n, 4000)
+    n_graph_neighbors=10,      # neighbours of the vertex graph
+    dim="auto",                # dimension in the density formula: "auto", "ambient" or a number
+    threshold="noise_floor",   # "noise_floor", "reference" or a positive number (prominence)
+    n_clusters=None,           # alternatively: the number of clusters to report
+    pca="none",                # "none", "parallel", "mle" or "manual"; never applied unless asked
+    n_components=None,         # only with pca="manual"
+    standardize=False,         # divide every column by its standard deviation
+    n_permutations=20,         # null draws of pca="parallel"
+    n_reference=10,            # reference samples of threshold="reference"
+    vertices=None,             # explicit vertex rows (to repeat a fit, also one made in R)
+    random_state=None,         # integer seed
+)
+```
+
+After `model.fit(X)`: `labels_`, `n_clusters_`, `threshold_`, `peaks_`,
+`vertices_`, `tree_`, `intrinsic_dim_`, `diagnostics_`, `pca_`,
+`reference_`, `seed_`; methods `get_labels`, `predict`, `prominence_path`,
+`cut_table`, `reference_floor`, `stability_path`, `compare_labels`,
+`plot_tree`, `plot_path`, `plot_clusters`, `plot_pca`, `summary`, `report`.
+Errors are `atdc.ATDCError` with a `code`; warnings are `atdc.ATDCWarning`.
+
+## Documentation
+
+* [Quick start](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/quickstart.md)
+* [Reading the merge tree and the prominence path](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/reading-the-tree.md)
+* [High-dimensional data](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/high-dimension.md): the dimension diagnostic,
+  the reference threshold, the four PCA modes
+* [When to use ATDC, and when not](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/when-to-use.md)
+* [R and Python side by side](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/r-python.md)
+* [API reference](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/api.md)
+* [Specification](https://github.com/dsc-chiba-u/ATDC-py/blob/main/src/atdc/spec/specification.md), shared with the R package
+
+## What ATDC is, and is not
+
+* **Not a new method.** The tree and the partition rule are those of ToMATo
+  (Chazal, Guibas, Oudot, Skraba 2013); estimating the density of a subsample
+  against all rows is the idea of DBSCAN++ (Jang & Jiang 2019); the number of
+  principal components is chosen by parallel analysis or by Minka's evidence;
+  the reference threshold applies the idea of the gap statistic to
+  prominences. The contribution is the combination: the same analysis in R
+  and Python from one specification, fast on large tables, with the tree,
+  the diagnostics and the limits in one place.
+* **A density tree, not k-means.** A cluster is a density peak that stands
+  out from its surroundings. ATDC does not try to reproduce a k-means
+  partition and is not a validator of one.
+* **Limited to what a density estimate can do.** It needs about a thousand
+  rows or more, finds groups down to about 1 % of the rows at the default
+  settings, and loses reliability above an intrinsic dimension of about ten.
+  It tells you when that happens. See
+  [When to use ATDC, and when not](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/when-to-use.md).
+
+## Development
 
 ```sh
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest tests
+.venv/bin/python tools/render_guide.py      # rebuilds docs/ from guide/ by running the code
 ```
 
-License: MIT.
+`guide/`, the specification and the conformance data are shared with
+ATDC-r; `tools/check_sync.sh` verifies that they are identical.
+
+## Citation
+
+A software paper is in preparation. Until it appears, please cite this
+repository (see `CITATION.cff`).
+
+## License
+
+MIT.

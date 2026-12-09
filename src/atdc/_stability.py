@@ -53,6 +53,7 @@ class StabilityResult:
         return t[keep].sort_values("threshold").reset_index(drop=True)
 
     def plot(self, ax=None):
+        """The stability path figure; see :func:`atdc.plot_stability`."""
         from ._plots import plot_stability
 
         return plot_stability(self, ax)
@@ -149,7 +150,17 @@ def stability_path(model, n_replicates: int = 20, fraction: float = 0.8, thresho
 
 @dataclass
 class Comparison:
-    """Agreement between two partitions of the same rows."""
+    """Agreement between two partitions of the same rows.
+
+    Attributes
+    ----------
+    ari : float
+        Adjusted Rand index (Hubert and Arabie 1985).
+    nmi : float
+        Normalised mutual information, arithmetic normalisation.
+    contingency : DataFrame
+        Rows: clusters; columns: the reference labels.
+    """
 
     ari: float
     nmi: float

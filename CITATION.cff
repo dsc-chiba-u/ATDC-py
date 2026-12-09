@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. A software paper is in preparation."
+title: "ATDC: a toolkit for density clustering (Python package)"
+type: software
+version: 0.9.0
+license: MIT
+repository-code: "https://github.com/dsc-chiba-u/ATDC-py"
+authors:
+  - family-names: Tsuyuzaki
+    given-names: Koki
+keywords:
+  - clustering
+  - density cluster tree
+  - merge tree
+  - prominence
+references:
+  - type: article
+    title: "Persistence-based clustering in Riemannian manifolds"
+    authors:
+      - family-names: Chazal
+        given-names: Frédéric
+      - family-names: Guibas
+        given-names: Leonidas J.
+      - family-names: Oudot
+        given-names: Steve Y.
+      - family-names: Skraba
+        given-names: Primoz
+    journal: "Journal of the ACM"
+    volume: 60
+    issue: 6
+    year: 2013
+    doi: 10.1145/2535927

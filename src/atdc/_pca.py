@@ -183,6 +183,7 @@ class PCAResult:
         return out
 
     def summary(self) -> str:
+        """One line: the mode, the number of components kept and the variance they carry."""
         if self.status != "ok":
             return f"PCA ({self.method}): failed - {self.reason}"
         share = self.cumulative_variance_ratio[self.n_components - 1]

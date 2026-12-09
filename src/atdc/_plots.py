@@ -222,7 +222,7 @@ def plot_clusters(model, ax=None, embedding=None, threshold=None, n_clusters=Non
     if n > max_points:
         rows = np.sort(np.random.default_rng(model.seed_ % (2 ** 32)).choice(n, size=int(max_points), replace=False))
         caption += "; " + text("texts", "display_sample", shown=len(rows), n=n)
-    ax = _axes(ax, figsize=(5.6, 5.0))
+    ax = _axes(ax, figsize=(6.4, 5.0))
     sizes = np.bincount(labels, minlength=int(vertex_labels.max()) + 1)
     for k in range(len(sizes)):
         sel = rows[labels[rows] == k]
@@ -238,8 +238,9 @@ def plot_clusters(model, ax=None, embedding=None, threshold=None, n_clusters=Non
     ax.set_xlabel(f"{names[0]}\n{caption}", fontsize=8)
     ax.set_ylabel(names[1], fontsize=8)
     ax.set_title(f"{len(sizes)} cluster(s) at threshold {tau:.3g}", loc="left", fontsize=10)
-    if len(sizes) <= 12:
-        ax.legend(frameon=False, fontsize=8, markerscale=3, title="cluster", loc="best")
+    if len(sizes) <= 12:                                 # beside the points, never on top of them
+        ax.legend(frameon=False, fontsize=8, markerscale=3, title="cluster", loc="upper left",
+                  bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     return ax
