@@ -98,6 +98,7 @@ Errors are `atdc.ATDCError` with a `code`; warnings are `atdc.ATDCWarning`.
 
 ## Documentation
 
+* [Installation](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/install.md)
 * [Quick start](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/quickstart.md)
 * [Reading the merge tree and the prominence path](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/reading-the-tree.md)
 * [High-dimensional data](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/high-dimension.md): the dimension diagnostic,
