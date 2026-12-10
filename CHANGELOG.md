@@ -16,6 +16,14 @@
   are correct on the same processor. `tools/environment.py --check` and
   `tests/test_environment.py` compare matrix products with plain sums, so
   that a faulty installation is recognised as such.
+* Container image (`Dockerfile`, `docker/smoke_test.py`), built, tested and
+  published to GHCR (`ghcr.io/dsc-chiba-u/atdc-py`) and Docker Hub
+  (`koki/atdc-py`) by `.github/workflows/build_test_push.yml`. The image
+  keeps the smoke test and `environment.py`, so that both can be run on the
+  machine on which the container runs.
+* The package is published to PyPI when a tag `vX.Y.Z` is pushed (TestPyPI
+  on a manual run), by trusted publishing; the workflow tests the built
+  wheel before the upload.
 
 ## 0.9.0 (unreleased)
 

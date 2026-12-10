@@ -1,0 +1,161 @@
+name: DockerHub/GHCR
+
+# Builds the container image, tests it, and publishes it to
+#   ghcr.io/dsc-chiba-u/atdc-py   and   docker.io/koki/atdc-py
+#
+# * Pull requests: build and test only. Nothing is pushed, no registry login.
+# * Push to main:  build, test, then push `latest` and the short commit SHA.
+#   A manual run on main does the same unless its `publish` input is false
+#   (build and test only).
+# * Push of a release tag `vX.Y.Z`: build, test, then push `X.Y.Z`, `X.Y` and
+#   the short commit SHA (not `latest`).
+#
+# Both registries receive the same image: one build, one push, two names.
+# Publishing to PyPI is deliberately NOT part of this workflow (publish.yml).
+# The policy is the one of dsc-chiba-u/sharedimp-py.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Push the image to GHCR and Docker Hub (false = build and test only)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  GHCR_IMAGE: ghcr.io/dsc-chiba-u/atdc-py
+  DOCKERHUB_IMAGE: docker.io/koki/atdc-py
+  TEST_IMAGE: atdc-py:test
+  DOCKER_METADATA_SHORT_SHA_LENGTH: 7
+
+jobs:
+  build_test_push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # Publish only from main or from a release tag, never from a pull request.
+      PUBLISH: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && !(github.event_name == 'workflow_dispatch' && !inputs.publish) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require Docker Hub credentials
+        if: env.PUBLISH == 'true'
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$DOCKER_USERNAME" ] || missing="$missing DOCKER_USERNAME"
+          [ -n "$DOCKER_PASSWORD" ] || missing="$missing DOCKER_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error title=Docker Hub credentials missing::Repository secret(s) not set:$missing. Add them under Settings > Secrets and variables > Actions (DOCKER_PASSWORD should be a Docker Hub access token with write access to koki/atdc-py), then re-run this workflow. Nothing was pushed to any registry."
+            exit 1
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ${{ env.GHCR_IMAGE }}
+            ${{ env.DOCKERHUB_IMAGE }}
+          # `latest` only on pushes to main, compared against the ref itself:
+          # `{{is_default_branch}}` is also true for a tag that points at the
+          # tip of main, which would move `latest` on a release tag.
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,format=short,prefix=
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      # The Dockerfile itself checks the linear algebra library and runs the
+      # smoke test, so a successful build is already a tested build.
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.TEST_IMAGE }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Test the built image
+        run: |
+          docker run --rm "$TEST_IMAGE" python /opt/atdc/environment.py --check
+          docker run --rm "$TEST_IMAGE" python /opt/atdc/smoke_test.py
+          # A mounted directory is the working directory; a report is written into it.
+          mkdir -p "$RUNNER_TEMP/work" && chmod 777 "$RUNNER_TEMP/work"
+          docker run --rm -v "$RUNNER_TEMP/work":/work "$TEST_IMAGE" python -c "from atdc import ATDC, load_example; ATDC(random_state=0).fit(load_example()).report('atdc_report')"
+          test -s "$RUNNER_TEMP/work/atdc_report/report.html"
+          # The image must not contain the build context, wheels or development tools.
+          docker run --rm "$TEST_IMAGE" sh -c 'test ! -e /src && test ! -e /wheels && ! python -c "import pytest" 2>/dev/null && echo "contents: ok"'
+          docker image inspect "$TEST_IMAGE" --format 'size: {{.Size}} bytes, user: {{.Config.User}}'
+
+      - name: Log in to GHCR
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # Same context, same cache as the tested build: the layers are reused,
+      # and a single push sends one image to both registries.
+      - name: Push to GHCR and Docker Hub
+        id: push
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      - name: Summary
+        if: always()
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          {
+            if [ "$PUBLISH" = "true" ] && [ -n "$DIGEST" ]; then
+              echo "### Published"
+              echo "Digest: \`$DIGEST\`"
+              echo '```'
+              echo "$TAGS"
+              echo '```'
+            elif [ "$PUBLISH" = "true" ]; then
+              echo "### Not published (a step failed; see the log)"
+            else
+              echo "### Build and test only (nothing was pushed)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

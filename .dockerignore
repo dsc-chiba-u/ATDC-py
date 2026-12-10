@@ -1,0 +1,21 @@
+# Allow-list: the build context holds only what the image is built from.
+# Everything else (git history, CI files, tests, documents, virtual
+# environments, caches, build artifacts) is never sent to the Docker daemon.
+*
+
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!docker/
+!tools/
+
+# ... minus the other tools, caches and local artifacts inside the allowed directories
+tools/*
+!tools/environment.py
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+**/.DS_Store
+**/*~
+**/*.swp

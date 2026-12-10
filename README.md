@@ -1,5 +1,10 @@
 # ATDC-py
 
+[![PyPI version](https://img.shields.io/pypi/v/atdc.svg)](https://pypi.org/project/atdc/)
+[![CI](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/ci.yml/badge.svg)](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/ci.yml)
+[![DockerHub/GHCR](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/build_test_push.yml/badge.svg)](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/build_test_push.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/dsc-chiba-u/ATDC-py/blob/main/LICENSE)
+
 **ATDC (A Toolkit for Density Clustering)** — Python package `atdc`.
 
 ATDC estimates the *density cluster tree* of a table of numbers and gives
@@ -11,16 +16,60 @@ number of clusters in advance, and it says when its result should not be
 trusted. The R package [ATDC-r](https://github.com/dsc-chiba-u/ATDC-r)
 implements the same specification and returns the same results.
 
-> Status: version 0.9.1, under development; not yet on PyPI.
-
 ## Install
+
+```sh
+pip install atdc
+```
+
+Version 0.9.1 is the first release. Until it has appeared on PyPI (the badge
+above shows the released version), and for the development version, install
+from GitHub:
 
 ```sh
 pip install git+https://github.com/dsc-chiba-u/ATDC-py
 ```
 
-Python 3.10 or later; depends on numpy, scipy, scikit-learn, pandas and
-matplotlib. No compiler is needed.
+Python 3.10 or later; depends on numpy (1.24 or later), scipy, scikit-learn,
+pandas and matplotlib. No compiler is needed. Details:
+[Installation](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/install.md).
+
+### Docker
+
+A container image with `atdc` and its dependencies is published to two
+registries (the same image under two names):
+
+| Registry | Image |
+| --- | --- |
+| GitHub Container Registry | `ghcr.io/dsc-chiba-u/atdc-py` |
+| Docker Hub | `koki/atdc-py` |
+
+Tags: `latest` (the most recent successful build of the `main` branch), the
+short commit SHA of every published build, and `X.Y.Z` and `X.Y` for a
+release tag `vX.Y.Z`.
+
+```sh
+docker pull ghcr.io/dsc-chiba-u/atdc-py:latest          # or: koki/atdc-py:latest
+
+# the example analyses, compared with the documented results
+docker run --rm ghcr.io/dsc-chiba-u/atdc-py python /opt/atdc/smoke_test.py
+
+# processor, versions, and a check of the linear algebra library on this machine
+docker run --rm ghcr.io/dsc-chiba-u/atdc-py python /opt/atdc/environment.py --check
+
+# interactive Python
+docker run --rm -it ghcr.io/dsc-chiba-u/atdc-py
+
+# your own script on your own data (the working directory is /work)
+docker run --rm -v "$PWD":/work ghcr.io/dsc-chiba-u/atdc-py python analysis.py
+```
+
+The image is based on the official `python:3.13-slim` image, runs as an
+unprivileged user (uid 1000) and holds only the installed package and its
+runtime dependencies. To build it yourself: `docker build -t atdc-py .` (the
+build runs both checks and fails if one of them fails). The R package has an
+image of its own, `ghcr.io/dsc-chiba-u/atdc-r`, whose smoke test checks the
+same numbers.
 
 ## Quick start
 
@@ -126,6 +175,11 @@ Errors are `atdc.ATDCError` with a `code`; warnings are `atdc.ATDCWarning`.
   settings, and loses reliability above an intrinsic dimension of about ten.
   It tells you when that happens. See
   [When to use ATDC, and when not](https://github.com/dsc-chiba-u/ATDC-py/blob/main/docs/when-to-use.md).
+* **Fast for a density tree, not faster than k-means.** On one core, a
+  million rows took 23 s in ten columns and 47 s in fifty (the R package: 44 s
+  and 95 s); k-means with the number of clusters given needed 3 s and 8 s.
+  For 100 000 rows in fifty columns ATDC needed 5 s, ToMATo on all rows
+  22 minutes and HDBSCAN 7 minutes.
 
 ## Development
 
@@ -138,6 +192,9 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 `guide/`, the specification and the conformance data are shared with
 ATDC-r; `tools/check_sync.sh` verifies that they are identical.
 
+Benchmarks and the record of the measurements quoted here are in a separate
+repository: <https://github.com/dsc-chiba-u/ATDC-experiments>.
+
 ## Citation
 
 A software paper is in preparation. Until it appears, please cite this
@@ -145,4 +202,4 @@ repository (see `CITATION.cff`).
 
 ## License
 
-MIT.
+MIT — see [LICENSE](https://github.com/dsc-chiba-u/ATDC-py/blob/main/LICENSE).

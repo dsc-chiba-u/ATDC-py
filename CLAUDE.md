@@ -45,7 +45,7 @@ here.
 
 ```sh
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest tests            # 144 tests
+.venv/bin/python -m pytest tests            # 177 tests
 .venv/bin/ruff check src tests tools
 MPLBACKEND=Agg .venv/bin/python tools/make_conformance.py    # prints "unchanged" on the machine that wrote the files
 tools/check_sync.sh                         # shared files identical in ATDC-r
@@ -77,3 +77,28 @@ data generator, sync check.
 - If CI fails only in tests of the matrix search, look first at
   `tests/test_environment.py` and at the output of `tools/environment.py`
   in the log: a failure there is the installation, not the package.
+
+## Release and container image
+
+- The version is in `src/atdc/_version.py`, `CITATION.cff` and the README.
+  The two packages carry the same version number. A version number is used
+  once: an upload to PyPI cannot be replaced.
+- `git tag vX.Y.Z && git push origin vX.Y.Z` is the release. It starts
+  `publish.yml` (tag must equal the package version; builds, tests the
+  wheel, uploads to PyPI by trusted publishing, environment `pypi`) and
+  `build_test_push.yml` (images `X.Y.Z` and `X.Y`). A manual run of
+  `publish.yml` uploads to TestPyPI instead (environment `testpypi`). PyPI
+  and TestPyPI must list this repository, `publish.yml` and the environment
+  as a trusted publisher; that is set by the owner of the PyPI account.
+- A GitHub Release on the tag is archived by Zenodo (integration enabled by
+  the owner); the DOI goes into the README badge and `CITATION.cff`
+  afterwards. `CITATION.cff` supplies the metadata of the record: keep it
+  valid (`cffconvert --validate`).
+- `build_test_push.yml` publishes the image of every push to `main` as
+  `latest` and by short commit SHA to `ghcr.io/dsc-chiba-u/atdc-py` and
+  `koki/atdc-py` (secrets `DOCKER_USERNAME`, `DOCKER_PASSWORD`); pull
+  requests only build and test. The image keeps `tools/environment.py` and
+  `docker/smoke_test.py` under `/opt/atdc/`; the R image checks the same
+  numbers in its smoke test, so change them together.
+- Links and images in the README are absolute URLs: PyPI shows the README
+  outside the repository.
