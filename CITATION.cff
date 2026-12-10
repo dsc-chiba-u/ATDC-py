@@ -3,8 +3,11 @@ message: "If you use this software, please cite it as below. A software paper is
 title: "ATDC: a toolkit for density clustering (Python package)"
 type: software
 version: 0.9.1
+date-released: "2026-12-10"
 license: MIT
 repository-code: "https://github.com/dsc-chiba-u/ATDC-py"
+repository-artifact: "https://pypi.org/project/atdc/"
+url: "https://github.com/dsc-chiba-u/ATDC-py"
 authors:
   - family-names: Tsuyuzaki
     given-names: Koki

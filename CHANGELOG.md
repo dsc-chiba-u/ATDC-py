@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.9.1 (unreleased)
+## 0.9.1 (2026-12-10)
+
+First release on PyPI.
 
 * The exact matrix search for the densities reads a large table once, in
   blocks of rows, instead of once per block of queries (more than 250 000
@@ -25,7 +27,7 @@
   on a manual run), by trusted publishing; the workflow tests the built
   wheel before the upload.
 
-## 0.9.0 (unreleased)
+## 0.9.0 (not released)
 
 First implementation of the common specification 1.0: uniform subsample
 density cluster tree, prominence path, cut table, noise floor and reference
