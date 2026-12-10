@@ -1,6 +1,7 @@
 # ATDC-py
 
 [![DOI](https://zenodo.org/badge/1477354254.svg)](https://doi.org/10.5281/zenodo.25032582)
+[![Companion: ATDC-experiments DOI](https://zenodo.org/badge/1463543432.svg)](https://doi.org/10.5281/zenodo.25033077)
 [![PyPI version](https://img.shields.io/pypi/v/atdc.svg)](https://pypi.org/project/atdc/)
 [![CI](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/ci.yml/badge.svg)](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/ci.yml)
 [![DockerHub/GHCR](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/build_test_push.yml/badge.svg)](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/build_test_push.yml)
@@ -192,7 +193,8 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 ATDC-r; `tools/check_sync.sh` verifies that they are identical.
 
 Benchmarks and the record of the measurements quoted here are in a separate
-repository: <https://github.com/dsc-chiba-u/ATDC-experiments>.
+repository: <https://github.com/dsc-chiba-u/ATDC-experiments>
+([10.5281/zenodo.25033077](https://doi.org/10.5281/zenodo.25033077)).
 
 ## Citation
 
