@@ -1,5 +1,6 @@
 # ATDC-py
 
+[![DOI](https://zenodo.org/badge/1477354254.svg)](https://doi.org/10.5281/zenodo.25032582)
 [![PyPI version](https://img.shields.io/pypi/v/atdc.svg)](https://pypi.org/project/atdc/)
 [![CI](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/ci.yml/badge.svg)](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/ci.yml)
 [![DockerHub/GHCR](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/build_test_push.yml/badge.svg)](https://github.com/dsc-chiba-u/ATDC-py/actions/workflows/build_test_push.yml)
@@ -22,9 +23,7 @@ implements the same specification and returns the same results.
 pip install atdc
 ```
 
-Version 0.9.1 is the first release. Until it has appeared on PyPI (the badge
-above shows the released version), and for the development version, install
-from GitHub:
+The development version is installed from GitHub:
 
 ```sh
 pip install git+https://github.com/dsc-chiba-u/ATDC-py
@@ -197,8 +196,12 @@ repository: <https://github.com/dsc-chiba-u/ATDC-experiments>.
 
 ## Citation
 
-A software paper is in preparation. Until it appears, please cite this
-repository (see `CITATION.cff`).
+A software paper is in preparation. Until it appears, please cite the
+software itself (metadata in `CITATION.cff`). It is archived on Zenodo: use
+[10.5281/zenodo.25032582](https://doi.org/10.5281/zenodo.25032582) for the
+package in general (all versions; resolves to the latest) or the DOI of the
+version you used (0.9.1:
+[10.5281/zenodo.25032583](https://doi.org/10.5281/zenodo.25032583)).
 
 ## License
 

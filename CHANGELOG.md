@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Zenodo DOIs in `README.md` and `CITATION.cff` (all versions:
+  10.5281/zenodo.25032582; version 0.9.1: 10.5281/zenodo.25032583). They were
+  added after the release, so the page of 0.9.1 on PyPI does not show them.
+
 ## 0.9.1 (2026-12-10)
 
 First release on PyPI.

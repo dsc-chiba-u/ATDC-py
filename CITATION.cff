@@ -8,6 +8,14 @@ license: MIT
 repository-code: "https://github.com/dsc-chiba-u/ATDC-py"
 repository-artifact: "https://pypi.org/project/atdc/"
 url: "https://github.com/dsc-chiba-u/ATDC-py"
+doi: 10.5281/zenodo.25032582
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25032582
+    description: "Concept DOI: all versions (resolves to the latest)"
+  - type: doi
+    value: 10.5281/zenodo.25032583
+    description: "Version 0.9.1"
 authors:
   - family-names: Tsuyuzaki
     given-names: Koki

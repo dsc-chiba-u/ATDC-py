@@ -102,3 +102,8 @@ data generator, sync check.
   numbers in its smoke test, so change them together.
 - Links and images in the README are absolute URLs: PyPI shows the README
   outside the repository.
+- Released: 0.9.1 on 10 December 2026 (tag `v0.9.1`; PyPI; images `0.9.1`
+  and `0.9`; GitHub Release; Zenodo 10.5281/zenodo.25032583, all versions
+  10.5281/zenodo.25032582). The first upload was refused with
+  `invalid-publisher` until the pending publisher for the project `atdc` had
+  been registered on pypi.org; the failed job was then run again.
